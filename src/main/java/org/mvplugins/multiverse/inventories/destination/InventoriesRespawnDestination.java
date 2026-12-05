@@ -20,28 +20,28 @@ import org.mvplugins.multiverse.inventories.MultiverseInventories;
 
 @ApiStatus.AvailableSince("5.4")
 @Service
-public final class WorldBedDestination implements Destination<WorldBedDestination, WorldBedDestinationInstance, WorldBedDestination.InstanceFailureReason> {
+public final class InventoriesRespawnDestination implements Destination<InventoriesRespawnDestination, InventoriesRespawnDestinationInstance, InventoriesRespawnDestination.InstanceFailureReason> {
 
     private final MultiverseInventories inventories;
     private final WorldManager worldManager;
 
     @Inject
-    public WorldBedDestination(MultiverseInventories inventories, WorldManager worldManager) {
+    public InventoriesRespawnDestination(MultiverseInventories inventories, WorldManager worldManager) {
         this.inventories = inventories;
         this.worldManager = worldManager;
     }
 
     @Override
     public @NotNull String getIdentifier() {
-        return "wb";
+        return "ir";
     }
 
     @Override
-    public Attempt<WorldBedDestinationInstance, WorldBedDestination.InstanceFailureReason> getDestinationInstance(@NotNull CommandSender sender, @NotNull String destinationParams) {
+    public Attempt<InventoriesRespawnDestinationInstance, InventoriesRespawnDestination.InstanceFailureReason> getDestinationInstance(@NotNull CommandSender sender, @NotNull String destinationParams) {
         if (!worldManager.isLoadedWorld(destinationParams)) {
             return Attempt.failure(InstanceFailureReason.WORLD_NOT_FOUND);
         }
-        return Attempt.success(new WorldBedDestinationInstance(
+        return Attempt.success(new InventoriesRespawnDestinationInstance(
                 this,
                 inventories,
                 worldManager,

@@ -56,25 +56,25 @@ class DestinationTest : TestWithMockBukkit() {
     @Test
     fun `Destinations fail to parse for unknown world`() {
         assertTrue(destinationsProvider.parseDestination("ll:unknown").isFailure)
-        assertTrue(destinationsProvider.parseDestination("wb:unknown").isFailure)
+        assertTrue(destinationsProvider.parseDestination("ir:unknown").isFailure)
     }
 
     @Test
     fun `Destinations serialise and expose world as permission suffix`() {
-        listOf("ll", "wb").forEach { id ->
+        listOf("ll", "ir").forEach { id ->
             val destination = parse("$id:world2")
             assertEquals("$id:world2", destination.toString())
             assertEquals("world2", destination.finerPermissionSuffix.orNull)
             assertTrue(destination.getVelocity(player).isEmpty)
         }
         assertFalse(parse("ll:world2").checkTeleportSafety())
-        assertTrue(parse("wb:world2").checkTeleportSafety())
+        assertTrue(parse("ir:world2").checkTeleportSafety())
     }
 
     @Test
     fun `Destinations suggest all loaded worlds`() {
         val expected = listOf("world1", "world2", "ll_shared1", "ll_disabled", "bed_shared")
-        listOf("ll", "wb").forEach { id ->
+        listOf("ll", "ir").forEach { id ->
             val suggestions = destinationsProvider.getDestinationById(id)
                 .suggestDestinations(player, null)
                 .map { it.destinationString() }
@@ -145,33 +145,33 @@ class DestinationTest : TestWithMockBukkit() {
 
     // endregion
 
-    // region World bed destination
+    // region Inventories respawn destination
 
     @Test
-    fun `World bed for non-player entity is world spawn`() {
+    fun `Inventories respawn for non-player entity is world spawn`() {
         val zombie = Bukkit.getWorld("world1")!!.spawnEntity(spawn("world1"), EntityType.ZOMBIE)
-        assertDestination(spawn("world2"), "wb:world2", zombie)
+        assertDestination(spawn("world2"), "ir:world2", zombie)
     }
 
     @Test
-    fun `World bed falls back to world spawn when no bed is saved`() {
-        assertDestination(spawn("world2"), "wb:world2")
-        assertDestination(spawn("bed_shared"), "wb:bed_shared")
+    fun `Inventories respawn falls back to world spawn when no respawn location is saved`() {
+        assertDestination(spawn("world2"), "ir:world2")
+        assertDestination(spawn("bed_shared"), "ir:bed_shared")
     }
 
     @Test
-    fun `World bed for ungrouped world uses world profile`() {
-        val bed = loc("world2")
-        setProfile(WORLD, "world2", BED_SPAWN, bed)
-        assertDestination(bed, "wb:world2")
+    fun `Inventories respawn for ungrouped world uses world profile`() {
+        val respawn = loc("world2")
+        setProfile(WORLD, "world2", BED_SPAWN, respawn)
+        assertDestination(respawn, "ir:world2")
     }
 
     @Test
-    fun `World bed for group sharing bed_spawn uses group profile`() {
-        val bed = loc("bed_shared")
-        setProfile(GROUP, "bed_group", BED_SPAWN, bed)
+    fun `Inventories respawn for group sharing bed_spawn uses group profile`() {
+        val respawn = loc("bed_shared")
+        setProfile(GROUP, "bed_group", BED_SPAWN, respawn)
         setProfile(WORLD, "bed_shared", BED_SPAWN, loc("bed_shared", 99.0))
-        assertDestination(bed, "wb:bed_shared")
+        assertDestination(respawn, "ir:bed_shared")
     }
 
     // endregion

@@ -14,7 +14,7 @@ import org.mvplugins.multiverse.inventories.command.MVInvCommandCompletion;
 import org.mvplugins.multiverse.inventories.command.MVInvCommandContexts;
 import org.mvplugins.multiverse.inventories.config.InventoriesConfig;
 import org.mvplugins.multiverse.inventories.destination.LastLocationDestination;
-import org.mvplugins.multiverse.inventories.destination.WorldBedDestination;
+import org.mvplugins.multiverse.inventories.destination.InventoriesRespawnDestination;
 import org.mvplugins.multiverse.inventories.handleshare.SingleShareWriter;
 import org.mvplugins.multiverse.inventories.listeners.MVInvListener;
 import org.mvplugins.multiverse.inventories.handleshare.WriteOnlyShareHandler;
@@ -167,7 +167,7 @@ public class MultiverseInventories extends MultiverseModule {
 
     private void registerDestinations() {
         destinationsProvider.get().registerDestination(serviceLocator.getService(LastLocationDestination.class));
-        destinationsProvider.get().registerDestination(serviceLocator.getService(WorldBedDestination.class));
+        destinationsProvider.get().registerDestination(serviceLocator.getService(InventoriesRespawnDestination.class));
     }
 
     private void hookLuckPerms() {

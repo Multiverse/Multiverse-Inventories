@@ -17,13 +17,13 @@ import org.mvplugins.multiverse.inventories.share.Sharables;
 import org.mvplugins.multiverse.inventories.util.FutureNow;
 
 @ApiStatus.AvailableSince("5.4")
-public final class WorldBedDestinationInstance extends DestinationInstance<WorldBedDestinationInstance, WorldBedDestination> {
+public final class InventoriesRespawnDestinationInstance extends DestinationInstance<InventoriesRespawnDestinationInstance, InventoriesRespawnDestination> {
 
     private final MultiverseInventories inventories;
     private final WorldManager worldManager;
     private final String worldName;
 
-    public WorldBedDestinationInstance(WorldBedDestination destination, MultiverseInventories inventories, WorldManager worldManager, String worldName) {
+    public InventoriesRespawnDestinationInstance(InventoriesRespawnDestination destination, MultiverseInventories inventories, WorldManager worldManager, String worldName) {
         super(destination);
         this.inventories = inventories;
         this.worldManager = worldManager;
@@ -35,7 +35,7 @@ public final class WorldBedDestinationInstance extends DestinationInstance<World
         if (!(teleportee instanceof Player player)) {
             return worldManager.getLoadedWorld(worldName).map(MultiverseWorld::getSpawnLocation);
         }
-        //todo: Possibly check that bed has not been destroyed, and if so, fall back to world spawn.
+        //todo: Possibly check that bed/anchor has not been destroyed, and if so, fall back to world spawn.
         //todo: Support async fetching of destination location
         return Option.of(FutureNow.get(SingleShareReader
                 .of(inventories, player, worldName, ProfileTypes.forPlayer(player), Sharables.BED_SPAWN)
