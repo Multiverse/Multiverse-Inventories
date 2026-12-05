@@ -1,0 +1,59 @@
+package org.mvplugins.multiverse.inventories.destination;
+
+import org.bukkit.Location;
+import org.bukkit.entity.Entity;
+import org.bukkit.entity.Player;
+import org.bukkit.util.Vector;
+import org.jetbrains.annotations.ApiStatus;
+import org.mvplugins.multiverse.core.destination.DestinationInstance;
+import org.mvplugins.multiverse.external.jetbrains.annotations.NotNull;
+import org.mvplugins.multiverse.external.vavr.control.Option;
+import org.mvplugins.multiverse.inventories.MultiverseInventories;
+import org.mvplugins.multiverse.inventories.handleshare.SingleShareReader;
+import org.mvplugins.multiverse.inventories.profile.key.ProfileTypes;
+import org.mvplugins.multiverse.inventories.share.Sharables;
+import org.mvplugins.multiverse.inventories.util.FutureNow;
+
+@ApiStatus.AvailableSince("5.4")
+public final class WorldBedDestinationInstance extends DestinationInstance<WorldBedDestinationInstance, WorldBedDestination> {
+
+    private final MultiverseInventories inventories;
+    private final String worldName;
+
+    public WorldBedDestinationInstance(WorldBedDestination destination, MultiverseInventories inventories, String worldName) {
+        super(destination);
+        this.inventories = inventories;
+        this.worldName = worldName;
+    }
+
+    @Override
+    public @NotNull Option<Location> getLocation(@NotNull Entity teleportee) {
+        if (!(teleportee instanceof Player player)) {
+            return Option.none();
+        }
+
+        return Option.of(FutureNow.get(SingleShareReader
+                .of(inventories, player, worldName, ProfileTypes.forPlayer(player), Sharables.BED_SPAWN)
+                .read()));
+    }
+
+    @Override
+    public @NotNull Option<Vector> getVelocity(@NotNull Entity teleportee) {
+        return Option.none();
+    }
+
+    @Override
+    public boolean checkTeleportSafety() {
+        return true;
+    }
+
+    @Override
+    public @NotNull Option<String> getFinerPermissionSuffix() {
+        return Option.of(worldName);
+    }
+
+    @Override
+    protected @NotNull String serialise() {
+        return worldName;
+    }
+}
