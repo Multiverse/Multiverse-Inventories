@@ -1,0 +1,19 @@
+groups:
+  ll_group:
+    worlds:
+      - ll_shared1
+      - ll_shared2
+    shares:
+      - last_location
+  ll_disabled_group:
+    worlds:
+      - ll_disabled
+    shares:
+      - inventory_contents
+    disabled-shares:
+      - last_location
+  bed_group:
+    worlds:
+      - bed_shared
+    shares:
+      - bed_spawn
