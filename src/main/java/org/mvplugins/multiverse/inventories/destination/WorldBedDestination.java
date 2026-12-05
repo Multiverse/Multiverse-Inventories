@@ -44,6 +44,7 @@ public final class WorldBedDestination implements Destination<WorldBedDestinatio
         return Attempt.success(new WorldBedDestinationInstance(
                 this,
                 inventories,
+                worldManager,
                 destinationParams));
     }
 

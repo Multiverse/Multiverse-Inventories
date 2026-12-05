@@ -6,6 +6,8 @@ import org.bukkit.entity.Player;
 import org.bukkit.util.Vector;
 import org.jetbrains.annotations.ApiStatus;
 import org.mvplugins.multiverse.core.destination.DestinationInstance;
+import org.mvplugins.multiverse.core.world.MultiverseWorld;
+import org.mvplugins.multiverse.core.world.WorldManager;
 import org.mvplugins.multiverse.external.jetbrains.annotations.NotNull;
 import org.mvplugins.multiverse.external.vavr.control.Option;
 import org.mvplugins.multiverse.inventories.MultiverseInventories;
@@ -18,23 +20,27 @@ import org.mvplugins.multiverse.inventories.util.FutureNow;
 public final class WorldBedDestinationInstance extends DestinationInstance<WorldBedDestinationInstance, WorldBedDestination> {
 
     private final MultiverseInventories inventories;
+    private final WorldManager worldManager;
     private final String worldName;
 
-    public WorldBedDestinationInstance(WorldBedDestination destination, MultiverseInventories inventories, String worldName) {
+    public WorldBedDestinationInstance(WorldBedDestination destination, MultiverseInventories inventories, WorldManager worldManager, String worldName) {
         super(destination);
         this.inventories = inventories;
+        this.worldManager = worldManager;
         this.worldName = worldName;
     }
 
     @Override
     public @NotNull Option<Location> getLocation(@NotNull Entity teleportee) {
         if (!(teleportee instanceof Player player)) {
-            return Option.none();
+            return worldManager.getLoadedWorld(worldName).map(MultiverseWorld::getSpawnLocation);
         }
-
+        //todo: Possibly check that bed has not been destroyed, and if so, fall back to world spawn.
+        //todo: Support async fetching of destination location
         return Option.of(FutureNow.get(SingleShareReader
                 .of(inventories, player, worldName, ProfileTypes.forPlayer(player), Sharables.BED_SPAWN)
-                .read()));
+                .read()))
+                .orElse(() -> worldManager.getLoadedWorld(worldName).map(MultiverseWorld::getSpawnLocation));
     }
 
     @Override

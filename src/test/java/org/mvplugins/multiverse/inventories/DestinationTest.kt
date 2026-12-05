@@ -148,14 +148,15 @@ class DestinationTest : TestWithMockBukkit() {
     // region World bed destination
 
     @Test
-    fun `World bed for non-player entity is empty`() {
+    fun `World bed for non-player entity is world spawn`() {
         val zombie = Bukkit.getWorld("world1")!!.spawnEntity(spawn("world1"), EntityType.ZOMBIE)
-        assertTrue(parse("wb:world2").getLocation(zombie).isEmpty)
+        assertDestination(spawn("world2"), "wb:world2", zombie)
     }
 
     @Test
-    fun `World bed is empty when no bed is saved`() {
-        assertTrue(parse("wb:world2").getLocation(player).isEmpty)
+    fun `World bed falls back to world spawn when no bed is saved`() {
+        assertDestination(spawn("world2"), "wb:world2")
+        assertDestination(spawn("bed_shared"), "wb:bed_shared")
     }
 
     @Test
